@@ -1,0 +1,16 @@
+{
+  "name": "event-sync-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reconciles CRM and calendar meetings into one unified view.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "start": "node scripts/run.mjs",
+    "start:prod": "node scripts/run.mjs --prod",
+    "setup": "node scripts/run.mjs --setup-only --dev-deps",
+    "test": "npm run setup && node scripts/backend.mjs -m pytest && npm run lint",
+    "lint": "node scripts/backend.mjs -m flake8 app tests && npm --prefix frontend run lint && npm --prefix frontend run typecheck"
+  }
+}
