@@ -10,9 +10,36 @@ def test_health_reports_ready(client):
     assert body["error"] is None
 
 
-def test_list_meetings(client):
-    body = client.get("/api/meetings").json()
-    assert body["total"] == len(body["items"]) == 24
+def test_list_meetings_is_paginated(client):
+    body = client.get("/api/meetings", params={"page_size": 10}).json()
+    assert body["total"] == 24
+    assert body["total_pages"] == 3
+    assert len(body["items"]) == 10
+
+
+def test_last_page_and_out_of_range_page(client):
+    last = client.get("/api/meetings",
+                      params={"page": 3, "page_size": 10}).json()
+    assert len(last["items"]) == 4
+    beyond = client.get("/api/meetings",
+                        params={"page": 9, "page_size": 10}).json()
+    assert beyond["items"] == []
+
+
+def test_page_size_is_capped(client, settings):
+    body = client.get("/api/meetings", params={"page_size": 10_000}).json()
+    assert body["page_size"] == settings.max_page_size
+
+
+def test_invalid_page_is_rejected(client):
+    assert client.get("/api/meetings",
+                      params={"page": 0}).status_code == 422
+
+
+def test_docs_redirect(client):
+    response = client.get("/docs", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/api/docs"
 
 
 def test_filter_conflicts_only(client):

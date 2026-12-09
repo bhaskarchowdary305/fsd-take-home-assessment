@@ -5,37 +5,68 @@
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  padding: 18px 28px;
+  background: linear-gradient(120deg, #1e3a8a 0%, #2f6fdb 100%);
+  color: #fff;
+  box-shadow: var(--shadow-md);
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
 }
 
 .topbarActions {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 14px;
   align-items: center;
 }
 
-.topbarActions button {
-  padding: 6px 12px;
-  border: 1px solid var(--crm);
-  border-radius: var(--radius);
-  background: var(--crm);
-  color: #fff;
-  cursor: pointer;
+.syncMeta {
+  font-size: 12px;
+  opacity: 0.85;
 }
 
-.topbarActions button:disabled {
+.primaryButton {
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.primaryButton:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 20px 28px 28px;
 }
 
 .muted {
@@ -43,31 +74,36 @@
 }
 
 .loading {
-  opacity: 0.6;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 
 .summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
-  padding: 12px 20px 0;
 }
 
 .stat {
-  min-width: 120px;
-  padding: 8px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--accent, var(--crm));
 }
 
 .statValue {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .statLabel {
+  margin-top: 4px;
   font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -76,7 +112,11 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: flex-end;
-  padding: 12px 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
 }
 
 .field {
@@ -84,74 +124,114 @@
   flex-direction: column;
   gap: 4px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .field select,
-.field input {
+.field input,
+.pageSize select {
   min-width: 180px;
-  padding: 5px 8px;
+  padding: 7px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 14px;
+  font-weight: 400;
   color: var(--text);
   background: var(--panel);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field select:focus,
+.field input:focus,
+.pageSize select:focus {
+  outline: none;
+  border-color: var(--crm);
+  box-shadow: 0 0 0 3px var(--crm-bg);
 }
 
 .checkbox {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 16px;
-  padding: 0 20px 20px;
+  align-items: start;
 }
 
 .panel {
-  padding: 12px;
-  overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.listPanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tableScroll {
+  max-height: var(--table-max-height);
+  overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .detail {
   position: sticky;
-  top: 12px;
-  align-self: start;
-  max-height: calc(100vh - 24px);
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  padding: 16px;
+  overflow: auto;
 }
 
 .table {
   width: 100%;
-  border-collapse: collapse;
+  min-width: 820px;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .table th,
 .table td {
-  padding: 6px 8px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
-.table th {
-  font-size: 12px;
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--table-head);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--muted);
 }
 
 .table tbody tr {
   cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.table tbody tr:nth-child(even) {
+  background: var(--row-alt);
 }
 
 .table tbody tr:hover {
-  background: var(--bg);
+  background: var(--row-hover);
 }
 
 .table tbody tr:focus-visible {
@@ -161,9 +241,81 @@
 
 .table tbody tr.selected {
   background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--crm);
+}
+
+.titleCell {
+  font-weight: 600;
 }
 
 .nowrap {
+  white-space: nowrap;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--table-head);
+  font-size: 13px;
+}
+
+.paginationControls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pageSize {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+.pageSize select {
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+.pageButton {
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.pageButton:hover:not(:disabled) {
+  border-color: var(--crm);
+  background: var(--crm-bg);
+  color: var(--crm);
+}
+
+.pageButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageIndicator {
+  padding: 0 8px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -175,5 +327,19 @@
   .detail {
     position: static;
     max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar,
+  .content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .field,
+  .field select,
+  .field input {
+    width: 100%;
   }
 }

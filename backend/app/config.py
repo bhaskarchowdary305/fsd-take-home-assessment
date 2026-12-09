@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     api_prefix: str = "/api"
     cors_origins: CommaList = Field(default_factory=list)
+    default_page_size: int = Field(default=10, ge=1)
+    max_page_size: int = Field(default=100, ge=1)
 
     crm_data_path: Path = DATA_ROOT / "crm_events.json"
     calendar_data_path: Path = DATA_ROOT / "calendar_events.json"

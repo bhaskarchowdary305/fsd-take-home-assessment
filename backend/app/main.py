@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.api.routes import router
 from app.config import Settings, get_settings
@@ -51,4 +52,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(router, prefix=settings.api_prefix)
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/docs", include_in_schema=False)
+    def redirect_to_docs() -> RedirectResponse:
+        return RedirectResponse(url=f"{settings.api_prefix}/docs")
+
     return app

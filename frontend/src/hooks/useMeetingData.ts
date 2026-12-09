@@ -5,12 +5,16 @@ import { useCallback, useMemo, useState } from "react";
 import { appConfig } from "@/config/env";
 import { toErrorMessage } from "@/lib/api/client";
 import { meetingsApi } from "@/lib/api/meetings";
-import type { MeetingFilters } from "@/types/meeting";
+import type { MeetingFilters, Pagination } from "@/types/meeting";
 
 import { useApiResource } from "./useApiResource";
 import { useDebouncedValue } from "./useDebouncedValue";
 
-export function useMeetingData(filters: MeetingFilters, selectedId: string | null) {
+export function useMeetingData(
+  filters: MeetingFilters,
+  pagination: Pagination,
+  selectedId: string | null,
+) {
   const [revision, setRevision] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string>();
@@ -21,15 +25,21 @@ export function useMeetingData(filters: MeetingFilters, selectedId: string | nul
     () => ({ source, category, conflictsOnly, search: debouncedSearch }),
     [source, category, conflictsOnly, debouncedSearch],
   );
-  const filtersKey = JSON.stringify(effectiveFilters);
+  const { page, pageSize } = pagination;
+  const effectivePagination = useMemo<Pagination>(
+    () => ({ page, pageSize }),
+    [page, pageSize],
+  );
+  const filtersKey = JSON.stringify([effectiveFilters, effectivePagination]);
 
   const summaryFetcher = useCallback(
     (signal: AbortSignal) => meetingsApi.summary(signal),
     [],
   );
   const listFetcher = useCallback(
-    (signal: AbortSignal) => meetingsApi.list(effectiveFilters, signal),
-    [effectiveFilters],
+    (signal: AbortSignal) =>
+      meetingsApi.list(effectiveFilters, effectivePagination, signal),
+    [effectiveFilters, effectivePagination],
   );
   const detailFetcher = useCallback(
     (signal: AbortSignal) => meetingsApi.get(selectedId ?? "", signal),

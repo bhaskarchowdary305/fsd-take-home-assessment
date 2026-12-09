@@ -1,6 +1,7 @@
 """REST endpoints for the unified meeting view."""
 
 from collections import Counter
+from math import ceil
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -91,22 +92,35 @@ def sync(store: StoreDep) -> SyncResponse:
 @router.get("/meetings", response_model=MeetingList, tags=["meetings"])
 def list_meetings(
     snapshot: SnapshotDep,
+    request: Request,
     source: SourceFilter = SourceFilter.ALL,
     category: MeetingCategory | None = None,
     conflicts_only: bool = False,
     search: Annotated[str | None, Query(max_length=100)] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int | None, Query(ge=1)] = None,
 ) -> MeetingList:
-    """List unified meetings with optional filters."""
+    """List unified meetings with optional filters and pagination."""
+    settings = request.app.state.settings
+    size = min(page_size or settings.default_page_size,
+               settings.max_page_size)
     query = normalize_text(search)
-    items = [
-        MeetingSummary.model_validate(meeting, from_attributes=True)
-        for meeting in snapshot.meetings
+    matching = [
+        meeting for meeting in snapshot.meetings
         if _matches_source(meeting, source)
         and (category is None or meeting.category == category)
         and (not conflicts_only or meeting.conflict_fields)
         and (not query or _matches_search(meeting, query))
     ]
-    return MeetingList(total=len(items), items=items)
+    total = len(matching)
+    total_pages = max(1, ceil(total / size))
+    start = (page - 1) * size
+    items = [
+        MeetingSummary.model_validate(meeting, from_attributes=True)
+        for meeting in matching[start:start + size]
+    ]
+    return MeetingList(total=total, page=page, page_size=size,
+                       total_pages=total_pages, items=items)
 
 
 @router.get("/meetings/{meeting_id}", response_model=MeetingDetail,

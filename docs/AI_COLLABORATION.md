@@ -91,7 +91,7 @@ identities (an email with `[at]` is reported, not rewritten).
 
 ## 5. Verification performed
 
-* `npm test`: 39 pytest cases, flake8, ESLint and `tsc --noEmit`, all passing.
+* `npm test`: 43 pytest cases, flake8, ESLint and `tsc --noEmit`, all passing.
 * `next build`: production build succeeds.
 * End-to-end check through the Next.js proxy: `/api/health`, `/api/summary`,
   `/api/meetings?conflicts_only=true` (the 4 expected meetings), a meeting

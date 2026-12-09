@@ -46,7 +46,7 @@ Other commands:
 If Python is not on your `PATH` as `py` (Windows) or `python3`, set
 `PYTHON=/path/to/python` before running.
 
-API docs (Swagger UI): **http://localhost:8000/api/docs**
+API docs (Swagger UI): **http://localhost:8000/api/docs** (`/` and `/docs` redirect there)
 
 ### Running the services separately
 
@@ -104,7 +104,7 @@ backend/
       reconciler.py      orchestrates the pipeline
       store.py           thread-safe snapshot holder
     utils/               text similarity, tolerant date/time parsing
-  tests/                 39 tests: reconciliation rules + API contract
+  tests/                 43 tests: reconciliation rules + API contract
 frontend/
   src/
     app/                 layout + page (server component shell)
@@ -215,7 +215,7 @@ Base path: `/api` (`API_PREFIX`). OpenAPI schema at `/api/openapi.json`.
 | ------ | --------------------- | ----------- |
 | GET    | `/health`             | Liveness, whether data is loaded, last sync time and error |
 | GET    | `/summary`            | Counts: matched / single-source / conflicts / duplicates / issues by severity |
-| GET    | `/meetings`           | Unified list. Query: `source=all\|both\|crm_only\|calendar_only`, `category=client\|internal`, `conflicts_only=true`, `search=` |
+| GET    | `/meetings`           | Paginated unified list. Query: `page` (default 1), `page_size` (default `DEFAULT_PAGE_SIZE`, capped at `MAX_PAGE_SIZE`), `source=all\|both\|crm_only\|calendar_only`, `category=client\|internal`, `conflicts_only=true`, `search=`. Returns `total`, `page`, `page_size`, `total_pages`, `items` |
 | GET    | `/meetings/{id}`      | One meeting: per-field provenance, match breakdown, raw source records, issues |
 | GET    | `/issues`             | All data-quality findings. Query: `severity`, `source` |
 | POST   | `/sync`               | Re-ingest both files and rebuild the view |
@@ -249,8 +249,10 @@ field precedence and keyword lists are all environment variables. See:
   pipeline so each stage can be tested on its own.
 * **Frontend:** strict TypeScript, ESLint (`eslint-config-next`), typed API client,
   requests cancelled with `AbortController` when filters change, debounced
-  search, and accessible table rows (keyboard selectable, `aria-busy`).
-* **Tests:** `npm test` runs 39 backend tests covering every data case in
+  search, server-side pagination (page size options from
+  `NEXT_PUBLIC_PAGE_SIZE_OPTIONS`), a scrollable table with a sticky header, and
+  accessible table rows (keyboard selectable, `aria-busy`).
+* **Tests:** `npm test` runs 43 backend tests covering every data case in
   section 4, plus the API contract (filters, 404/422/502/503, sync), followed by
   all linters and the type check.
 
@@ -278,7 +280,7 @@ field precedence and keyword lists are all environment variables. See:
 * Pull from real APIs with incremental sync, retries and backoff instead of files.
 * Frontend component tests (Vitest + Testing Library) and a Playwright smoke test;
   CI pipeline; Dockerfiles with `docker compose up` as an alternative single command.
-* Pagination on `/meetings` and authentication.
+* Authentication, and cursor-based pagination once data lives in a database.
 
 ---
 

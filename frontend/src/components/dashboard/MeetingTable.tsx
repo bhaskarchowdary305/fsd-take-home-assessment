@@ -33,7 +33,7 @@ function MeetingFlags({ meeting }: { meeting: MeetingSummary }) {
 
 export function MeetingTable({ meetings, selectedId, timeZone, onSelect }: MeetingTableProps) {
   if (meetings.length === 0) {
-    return <p className={styles.muted}>No meetings match the current filters.</p>;
+    return <p className={styles.emptyState}>No meetings match the current filters.</p>;
   }
 
   return (
@@ -66,7 +66,7 @@ export function MeetingTable({ meetings, selectedId, timeZone, onSelect }: Meeti
           >
             <td className={styles.nowrap}>{formatDate(meeting.date)}</td>
             <td className={styles.nowrap}>{formatTime(meeting.start, timeZone)}</td>
-            <td>{meeting.title ?? "(untitled)"}</td>
+            <td className={styles.titleCell}>{meeting.title ?? "(untitled)"}</td>
             <td>{meeting.client ?? meeting.company ?? EMPTY_VALUE}</td>
             <td>{meeting.owner ?? EMPTY_VALUE}</td>
             <td>

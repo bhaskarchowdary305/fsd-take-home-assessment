@@ -2,6 +2,7 @@ import type {
   MeetingDetail,
   MeetingFilters,
   MeetingList,
+  Pagination,
   SummaryStats,
   SyncResponse,
 } from "@/types/meeting";
@@ -9,7 +10,11 @@ import type {
 import { apiRequest } from "./client";
 
 export const meetingsApi = {
-  list(filters: MeetingFilters, signal?: AbortSignal): Promise<MeetingList> {
+  list(
+    filters: MeetingFilters,
+    pagination: Pagination,
+    signal?: AbortSignal,
+  ): Promise<MeetingList> {
     return apiRequest<MeetingList>("/meetings", {
       signal,
       query: {
@@ -17,6 +22,8 @@ export const meetingsApi = {
         category: filters.category,
         conflicts_only: filters.conflictsOnly || undefined,
         search: filters.search.trim(),
+        page: pagination.page,
+        page_size: pagination.pageSize,
       },
     });
   },

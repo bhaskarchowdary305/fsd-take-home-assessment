@@ -73,7 +73,15 @@ export interface MeetingDetail extends MeetingSummary {
 
 export interface MeetingList {
   total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
   items: MeetingSummary[];
+}
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
 }
 
 export interface SummaryStats {
